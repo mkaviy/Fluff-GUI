@@ -1,0 +1,23 @@
+{
+    "bucket": {
+        "timestamp": "2026-02-26T12:26:26.724839",
+        "domain": "rmkcet.ac.in",
+        "dns": [
+            "fe80"
+        ],
+        "whois": [
+            {
+                "ip": "fe80",
+                "whois": []
+            }
+        ],
+        "AWS_S3": [],
+        "Google_Cloud": [],
+        "Azure": [],
+        "DigitalOcean": [],
+        "Oracle_Cloud": []
+    },
+    "target": "rmkcet.ac.in",
+    "scan_type": "deep",
+    "timestamp": "2026-02-26T06:56:26.724839+00:00"
+}

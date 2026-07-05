@@ -1,7 +1,7 @@
 {
     "bucket": {
-        "timestamp": "2026-02-26T10:33:01.793092",
-        "domain": "keycloak.org",
+        "timestamp": "2026-02-26T12:52:40.321571",
+        "domain": "www.keycloak.org",
         "dns": [
             "fe80"
         ],
@@ -31,7 +31,7 @@
         "DigitalOcean": [],
         "Oracle_Cloud": []
     },
-    "target": "keycloak.org",
+    "target": "www.keycloak.org",
     "scan_type": "deep",
-    "timestamp": "2026-02-26T05:03:01.793092+00:00"
+    "timestamp": "2026-02-26T07:22:40.321571+00:00"
 }

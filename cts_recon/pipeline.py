@@ -213,23 +213,27 @@ def pipeline(input_string, scan_type="deep"):
     print("Scan Type:", Fore.LIGHTYELLOW_EX + scan_type.upper() + Style.RESET_ALL)
     print("-" * 50)
 
-    # --- Run modules ---
-    modules_dir = os.path.join(PROJECT_ROOT, "litemodules" if scan_type == "lite" else "modules")
-    route_to_modules(domain, modules_dir)
+    filepath = None
+    try:
+        # --- Run modules ---
+        modules_dir = os.path.join(PROJECT_ROOT, "litemodules" if scan_type == "lite" else "modules")
+        route_to_modules(domain, modules_dir)
+    except KeyboardInterrupt:
+        print(Fore.LIGHTYELLOW_EX + "\n[!] Scan interrupted by user! Saving partial results..." + Style.RESET_ALL)
+    finally:
+        # --- Save results ALWAYS even if aborted mid-scan ---
+        if scan_data:
+            filepath = save_scan_file(domain, scan_type)
 
-    # --- Save results ---
-    filepath = save_scan_file(domain, scan_type)
-
-    # Lite scan → Report.py → SpiderFoot → Flask
-    if scan_type == "lite":
-        if filepath:
+    if filepath:
+        # Lite scan → Report.py → SpiderFoot → Flask
+        if scan_type == "lite":
             run_report(filepath)
-        run_spiderfoot_and_launch(domain)
-    else:
-        # Deep scan → Buddy.py → Flask
-        if filepath:
+            run_spiderfoot_and_launch(domain)
+        else:
+            # Deep scan → Buddy.py → Flask
             run_buddy(filepath)
-        launch_flask()
+            launch_flask()
 
     return filepath
 
@@ -251,5 +255,7 @@ if __name__ == "__main__":
         pipeline(user_input, scan_type)
 
     except KeyboardInterrupt:
+        # Handle the very first input requests being cancelled
         print(Fore.LIGHTYELLOW_EX + "\n[!] Manually aborted by user" + Style.RESET_ALL)
         sys.exit(0)
+

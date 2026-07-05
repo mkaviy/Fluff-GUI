@@ -26,8 +26,17 @@ def check_xposedornot(email):
         r = requests.get(f"https://api.xposedornot.com/v1/check-email/{email}", timeout=10)
         if r.status_code == 200:
             data = r.json()
-            breaches = data.get("breaches", [[]])[0]
-            return {"breached": True, "breaches": breaches}
+            breaches_list = data.get("breaches", [])
+            # The API sometimes returns `[[ "Breach1", "Breach2" ]]` or `[]`
+            if breaches_list and isinstance(breaches_list[0], list):
+                breaches = breaches_list[0]
+            else:
+                breaches = breaches_list
+                
+            if len(breaches) > 0:
+                return {"breached": True, "breaches": breaches}
+            else:
+                return {"breached": False, "breaches": []}
         elif r.status_code == 404:
             return {"breached": False, "breaches": []}
         else:

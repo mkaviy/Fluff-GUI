@@ -1,0 +1,73 @@
+{
+    "bucket": {
+        "timestamp": "2026-02-26T12:27:55.452334",
+        "domain": "isro.gov.in",
+        "dns": [
+            "fe80"
+        ],
+        "whois": [
+            {
+                "ip": "fe80",
+                "whois": []
+            }
+        ],
+        "AWS_S3": [
+            {
+                "url": "https://stockdiscovery.s3.amazonaws.com/insight/india/2089/Annual%20Report/AR-24.pdf",
+                "bucket": "stockdiscovery",
+                "read": false,
+                "write": false
+            },
+            {
+                "url": "http://gtusitecirculars.s3.amazonaws.com/uploads/149997111012_Thesis_572383.pdf",
+                "bucket": "gtusitecirculars",
+                "read": false,
+                "write": false
+            }
+        ],
+        "Google_Cloud": [
+            {
+                "url": "https://teachmint.storage.googleapis.com/public/446898220/StudyMaterial/28531d5d-33e5-4918-aac4-8e86a26163da.pdf",
+                "bucket": "public",
+                "read": false,
+                "write": false
+            },
+            {
+                "url": "https://teachmint.storage.googleapis.com/public/574024811/StudyMaterial/5f1fd4f5-4283-4502-9b49-5d6ccbe33d30.pdf",
+                "bucket": "public",
+                "read": false,
+                "write": false
+            },
+            {
+                "url": "https://teachmint.storage.googleapis.com/public/846480721/StudyMaterial/e81b03ce-208e-49fe-ad53-b9d3c250a5d2.pdf",
+                "bucket": "public",
+                "read": false,
+                "write": false
+            },
+            {
+                "url": "https://teachmint.storage.googleapis.com/public/679e6da8-32b9-4b1d-ac42-f4040cb66168.pdf",
+                "bucket": "public",
+                "read": false,
+                "write": false
+            },
+            {
+                "url": "https://teachmint.storage.googleapis.com/public/institute/members/502e3c48-eefa-4861-8c1c-e3a8c94e01dd.pdf",
+                "bucket": "public",
+                "read": false,
+                "write": false
+            },
+            {
+                "url": "https://teachmint.storage.googleapis.com/public/139009903/StudyMaterial/ac9edd6d-07be-4a4e-87d2-b642acbaf8a5.pdf",
+                "bucket": "public",
+                "read": false,
+                "write": false
+            }
+        ],
+        "Azure": [],
+        "DigitalOcean": [],
+        "Oracle_Cloud": []
+    },
+    "target": "isro.gov.in",
+    "scan_type": "deep",
+    "timestamp": "2026-02-26T06:57:55.452334+00:00"
+}
