@@ -1,47 +1,17 @@
-import React, { useEffect, useState, useRef } from 'react'
+import React, { useEffect, useRef } from 'react'
 import { Terminal, Shield, AlertTriangle, CheckCircle, Clock } from 'lucide-react'
-import { getScanStatus } from '../services/api'
 import { cn } from '../lib/utils'
 
-export function TerminalView({ scanId, onComplete }) {
-    const [logs, setLogs] = useState([])
-    const [status, setStatus] = useState('initializing')
-    const [metadata, setMetadata] = useState(null)
-    const bottomRef = useRef(null)
-    const pollingRef = useRef(null)
+export function TerminalView({ scanId, logs = [], status = 'initializing', metadata, onComplete }) {
+    const logsRef = useRef(null)
 
     useEffect(() => {
-        // Start polling
-        pollingRef.current = setInterval(fetchLogs, 1000)
-        return () => clearInterval(pollingRef.current)
-    }, [scanId])
-
-    useEffect(() => {
-        if (bottomRef.current) {
-            bottomRef.current.scrollIntoView({ behavior: 'smooth' })
+        // Scroll only the log container, not the whole page.
+        const el = logsRef.current
+        if (el) {
+            el.scrollTop = el.scrollHeight
         }
     }, [logs])
-
-    const fetchLogs = async () => {
-        try {
-            const data = await getScanStatus(scanId)
-            if (data) {
-                setLogs(data.logs || [])
-                setStatus(data.status)
-                setMetadata({
-                    domain: data.domain,
-                    type: data.type,
-                    startTime: data.start_time
-                })
-
-                if (data.status === 'completed' || data.status === 'error') {
-                    clearInterval(pollingRef.current)
-                }
-            }
-        } catch (error) {
-            console.error("Polling error", error)
-        }
-    }
 
     const handleComplete = () => {
         onComplete(scanId)
@@ -72,7 +42,7 @@ export function TerminalView({ scanId, onComplete }) {
             </div>
 
             {/* Logs Area */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-1 scrollbar-thin scrollbar-thumb-green-900 scrollbar-track-transparent">
+            <div ref={logsRef} className="flex-1 overflow-y-auto p-4 space-y-1 scrollbar-thin scrollbar-thumb-green-900 scrollbar-track-transparent">
                 {logs.length === 0 && (
                     <div className="text-gray-500 italic">Initializing scan sequence... awaiting output...</div>
                 )}
@@ -105,8 +75,6 @@ export function TerminalView({ scanId, onComplete }) {
                         <p className="text-sm text-red-300">Critical process termination. Check system logs.</p>
                     </div>
                 )}
-
-                <div ref={bottomRef} />
             </div>
         </div>
     )

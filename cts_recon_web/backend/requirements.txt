@@ -6,7 +6,9 @@ boto3
 google-search-results
 dnspython
 flask
+flask-cors
 pymongo
+certifi
 python-dotenv
 python-whois
 wafw00f

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { Activity, Shield, Search, Database, FileText } from 'lucide-react'
 import { TerminalView } from './components/TerminalView'
-import { startScan, getResults, getResultDetail } from './services/api'
+import { startScan, getResults, getResultDetail, getScanStatus } from './services/api'
 import { cn } from './lib/utils'
 
 function App() {
@@ -13,10 +13,41 @@ function App() {
     const [loading, setLoading] = useState(false)
     const [scanStatus, setScanStatus] = useState(null)
     const [currentScanId, setCurrentScanId] = useState(null)
+    const [liveScan, setLiveScan] = useState(null)
 
     useEffect(() => {
         loadRecentScans()
     }, [])
+
+    // Poll the active scan at the App level so it keeps running regardless of
+    // which tab is open. Navigating away no longer freezes the live view.
+    useEffect(() => {
+        if (!currentScanId) return
+
+        let active = true
+        let intervalId = null
+
+        const poll = async () => {
+            try {
+                const data = await getScanStatus(currentScanId)
+                if (!active || !data) return
+                setLiveScan(data)
+                if (data.status === 'completed' || data.status === 'error') {
+                    if (intervalId) clearInterval(intervalId)
+                    loadRecentScans()
+                }
+            } catch (error) {
+                console.error("Polling error", error)
+            }
+        }
+
+        poll()
+        intervalId = setInterval(poll, 1000)
+        return () => {
+            active = false
+            if (intervalId) clearInterval(intervalId)
+        }
+    }, [currentScanId])
 
     const loadRecentScans = async () => {
         try {
@@ -51,6 +82,16 @@ function App() {
             setActiveTab('results')
         } catch (error) {
             console.error("Failed to load detail", error)
+        }
+    }
+
+    // Running scans open the live terminal; finished scans open the report.
+    const openScan = (scan) => {
+        if (scan.status === 'running' || scan.status === 'initializing') {
+            setCurrentScanId(scan.scan_id)
+            setActiveTab('terminal')
+        } else {
+            viewResult(scan.scan_id)
         }
     }
 
@@ -146,10 +187,10 @@ function App() {
                                                 </td>
                                                 <td className="p-4">
                                                     <button
-                                                        onClick={() => viewResult(scan.scan_id)}
+                                                        onClick={() => openScan(scan)}
                                                         className="text-primary hover:underline font-medium"
                                                     >
-                                                        View Report
+                                                        {scan.status === 'running' || scan.status === 'initializing' ? 'View Live' : 'View Report'}
                                                     </button>
                                                 </td>
                                             </tr>
@@ -229,6 +270,13 @@ function App() {
                 {activeTab === 'terminal' && currentScanId && (
                     <TerminalView
                         scanId={currentScanId}
+                        logs={liveScan?.logs || []}
+                        status={liveScan?.status || 'initializing'}
+                        metadata={{
+                            domain: liveScan?.domain,
+                            type: liveScan?.type,
+                            startTime: liveScan?.start_time,
+                        }}
                         onComplete={(scanId) => {
                             loadRecentScans()
                             viewResult(scanId || currentScanId)
